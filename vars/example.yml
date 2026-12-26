@@ -1,0 +1,29 @@
+---
+# Sanitized example values, not an inventory of a real network.
+agent_network_name: agent-isolated
+agent_bridge_name: virbr-agent
+agent_host_ipv4: 172.30.90.1
+agent_guest_ipv4: 172.30.90.10
+agent_prefix: 24
+agent_netmask: 255.255.255.0
+agent_guest_interface: ens3
+
+agent_nft_table: agent_guard
+# Optional, narrowly scoped return traffic for host-initiated guest SSH.
+# Not inferred from the omitted firewall rules in the article.
+agent_allow_host_ssh: false
+agent_guest_ssh_port: 22
+
+agent_inference_proxy_port: 9001
+agent_inference_backend_port: 9000
+agent_proxy_read_timeout: 600
+
+# Paths/model identity are placeholders, not discovered values.
+agent_llama_binary: /usr/local/bin/llama-server
+agent_model_path: /path/to/model.gguf
+agent_llama_key_file: /etc/llama-server/api-keys
+agent_gpu_layers: 99
+
+agent_model_id: your-model-id
+agent_model_context: 262144
+agent_model_output: 32768

@@ -1,0 +1,6 @@
+<network>
+  <name>{{ agent_network_name }}</name>
+  <bridge name="{{ agent_bridge_name }}" stp="off" delay="0" />
+  <dns enable="no" />
+  <ip address="{{ agent_host_ipv4 }}" netmask="{{ agent_netmask }}" />
+</network>

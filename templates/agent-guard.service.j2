@@ -1,0 +1,14 @@
+[Unit]
+Description=Dedicated nftables guard for isolated agent VM
+After=nftables.service
+Before=libvirtd.service virtqemud.service libvirt-guests.service nginx.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/nftables.d/agent-guard.nft
+ExecReload=/usr/sbin/nft -f /etc/nftables.d/agent-guard.nft
+# No ExecStop: stopping this unit must not intentionally remove isolation.
+
+[Install]
+WantedBy=multi-user.target

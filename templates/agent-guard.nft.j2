@@ -1,0 +1,26 @@
+#!/usr/sbin/nft -f
+# Replace only this owned table in one nft transaction.
+# Do not use this file for a shared/existing table of the same name.
+add table inet {{ agent_nft_table }}
+delete table inet {{ agent_nft_table }}
+
+table inet {{ agent_nft_table }} {
+    chain input {
+        type filter hook input priority filter - 10; policy accept;
+
+{% if agent_allow_host_ssh | bool %}
+        # Optional replies to host-initiated guest SSH, not guest-initiated SSH.
+        iifname "{{ agent_bridge_name }}" ip saddr {{ agent_guest_ipv4 }} ip daddr {{ agent_host_ipv4 }} tcp sport {{ agent_guest_ssh_port }} ct direction reply ct state established counter accept
+{% endif %}
+        iifname "{{ agent_bridge_name }}" ip saddr {{ agent_guest_ipv4 }} ip daddr {{ agent_host_ipv4 }} tcp dport {{ agent_inference_proxy_port }} counter accept
+
+        iifname "{{ agent_bridge_name }}" counter drop
+    }
+
+    chain forward {
+        type filter hook forward priority filter - 10; policy accept;
+
+        iifname "{{ agent_bridge_name }}" counter drop
+        oifname "{{ agent_bridge_name }}" counter drop
+    }
+}

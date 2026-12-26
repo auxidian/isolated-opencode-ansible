@@ -1,0 +1,33 @@
+# A proposed complete minimal server block, not the production site.
+# Install only within an NGINX http context.
+server {
+    listen {{ agent_host_ipv4 }}:{{ agent_inference_proxy_port }};
+    server_name _;
+
+    allow {{ agent_guest_ipv4 }};
+    deny all;
+
+    proxy_http_version 1.1;
+    proxy_buffering off;
+    proxy_request_buffering off;
+    proxy_read_timeout {{ agent_proxy_read_timeout }}s;
+    proxy_set_header Authorization $http_authorization;
+
+    location = /v1/chat/completions {
+        limit_except POST {
+            deny all;
+        }
+        proxy_pass http://127.0.0.1:{{ agent_inference_backend_port }}/v1/chat/completions;
+    }
+
+    location = /v1/models {
+        limit_except GET {
+            deny all;
+        }
+        proxy_pass http://127.0.0.1:{{ agent_inference_backend_port }}/v1/models;
+    }
+
+    location / {
+        return 403;
+    }
+}

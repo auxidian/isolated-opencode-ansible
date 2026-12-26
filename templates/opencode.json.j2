@@ -1,0 +1,27 @@
+{
+  "model": "local/coder",
+  "providers": {
+    "local": {
+      "name": "Local inference",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://{{ agent_host_ipv4 }}:{{ agent_inference_proxy_port }}/v1",
+        "apiKey": "{env:LOCAL_LLM_API_KEY}"
+      },
+      "models": {
+        "coder": {
+          "modelID": {{ agent_model_id | to_json }},
+          "capabilities": {
+            "tools": true,
+            "input": ["text"],
+            "output": ["text"]
+          },
+          "limit": {
+            "context": {{ agent_model_context }},
+            "output": {{ agent_model_output }}
+          }
+        }
+      }
+    }
+  }
+}

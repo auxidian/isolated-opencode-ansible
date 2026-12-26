@@ -1,0 +1,63 @@
+---
+- name: Render Article 1 agent-isolation example configuration
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+  vars_files:
+    - vars/example.yml
+  vars:
+    config_files:
+      - {src: agent-isolated.xml.j2, dest: host/libvirt/agent-isolated.xml}
+      - {src: vm-interface.xml.j2, dest: host/libvirt/vm-interface.xml}
+      - {src: agent-guard.nft.j2, dest: host/nftables/agent-guard.nft}
+      - {src: agent-guard.service.j2, dest: host/systemd/agent-guard.service}
+      - {src: agent-inference.conf.j2, dest: host/nginx/agent-inference.conf}
+      - {src: llama-server.sh.j2, dest: host/llama-server/launch-example.sh}
+      - {src: guest-netplan.yaml.j2, dest: guest/netplan/99-agent-isolated.yaml}
+      - {src: opencode.json.j2, dest: guest/opencode/opencode.json}
+
+  tasks:
+    - name: Check basic example values
+      ansible.builtin.assert:
+        that:
+          - agent_network_name is match('^[a-zA-Z0-9_-]+$')
+          - agent_bridge_name is match('^[a-zA-Z0-9_-]{1,15}$')
+          - agent_guest_interface is match('^[a-zA-Z0-9_-]{1,15}$')
+          - agent_nft_table is match('^[a-zA-Z_][a-zA-Z0-9_]*$')
+          - agent_host_ipv4 != agent_guest_ipv4
+          - agent_prefix | int == 24
+          - agent_netmask == '255.255.255.0'
+          - agent_inference_proxy_port | int > 0
+          - agent_inference_proxy_port | int <= 65535
+          - agent_inference_backend_port | int > 0
+          - agent_inference_backend_port | int <= 65535
+          - agent_inference_proxy_port | int != agent_inference_backend_port | int
+          - agent_guest_ssh_port | int > 0
+          - agent_guest_ssh_port | int <= 65535
+          - agent_model_context | int > agent_model_output | int
+        fail_msg: "Review example variables; this renderer expects a /24 network."
+      tags: [render]
+
+    - name: Create private local output root
+      ansible.builtin.file:
+        path: "{{ playbook_dir }}/rendered"
+        state: directory
+        mode: '0700'
+      tags: [render]
+
+    - name: Create local configuration subdirectories
+      ansible.builtin.file:
+        path: "{{ playbook_dir }}/rendered/{{ item.dest | dirname }}"
+        state: directory
+        mode: '0700'
+      loop: "{{ config_files }}"
+      tags: [render]
+
+    - name: Render configuration files without deploying them
+      ansible.builtin.template:
+        src: "{{ playbook_dir }}/templates/{{ item.src }}"
+        dest: "{{ playbook_dir }}/rendered/{{ item.dest }}"
+        mode: '0600'
+      loop: "{{ config_files }}"
+      tags: [render]

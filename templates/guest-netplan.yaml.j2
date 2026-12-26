@@ -1,0 +1,10 @@
+network:
+  version: 2
+  ethernets:
+    {{ agent_guest_interface }}:
+      addresses:
+        - {{ agent_guest_ipv4 }}/{{ agent_prefix }}
+      dhcp4: false
+      dhcp6: false
+      accept-ra: false
+      link-local: []
